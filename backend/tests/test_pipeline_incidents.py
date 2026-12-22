@@ -126,7 +126,7 @@ async def _record_detection(ctx, source_event_id: str, captured_at=CAPTURED_AT):
             tenant_id=ctx["tenant_id"],
             site_id=ctx["site_id"],
             camera_id=ctx["camera_id"],
-            event_type="person.restricted_zone",
+            event_type="zone.intrusion",
             source_event_id=source_event_id,
             capture_time=captured_at,
             confidence=PERSON.confidence,
@@ -216,7 +216,7 @@ async def test_redelivered_detection_is_idempotent(tenant_session):
 
 
 async def test_different_classes_create_separate_incidents(tenant_session):
-    rule = Rule(type_code="kitchen.ppe", alertable_classes=frozenset({"no_glove", "maskoff"}))
+    rule = Rule(type_code="ppe.violation", alertable_classes=frozenset({"no_glove", "maskoff"}))
     a = await _upsert(
         tenant_session, detection_id="d1", rule=rule,
         detected=DetectedObject("no_glove", 0.9, (0.4, 0.4, 0.6, 0.6)),

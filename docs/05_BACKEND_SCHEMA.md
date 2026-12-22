@@ -414,7 +414,7 @@ Constraint prevents overlapping active assignment for the same `(camera_id, pipe
   "edge_device_id": "uuid",
   "pipeline_version_id": "uuid",
   "model_version_id": "uuid",
-  "event_type": "person.restricted_zone",
+  "event_type": "zone.intrusion",
   "source_event_id": "edge-unique-id",
   "capture_time": "ISODate",
   "edge_receive_time": "ISODate",

@@ -36,6 +36,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps import current_tenant_context, db_session_for_tenant
 from csense_shared.errors import ApiError, NotFoundError
+from csense_shared.pipeline.detection_catalog import TYPE_CODES
 from csense_shared.security.permissions import require_permission
 from csense_shared.security.site_scope import site_scope_sql_filter
 from csense_shared.security.tenant_context import TenantContext
@@ -46,20 +47,8 @@ router = APIRouter(prefix="/api/v1/tenant/rules", tags=["rules"])
 
 SEVERITIES = ("low", "medium", "high", "critical")
 
-# The event codes the pipeline knows how to render into an alert. A code outside this set
-# would produce an incident titled with its own identifier, which is ugly but not broken -
-# so the list is advisory in the UI and not enforced here.
-TYPE_CODES = (
-    "zone.intrusion",
-    "ppe.violation",
-    "fire.smoke",
-    "loitering",
-    "crowd.density",
-    "vehicle.unauthorised",
-    "fall.detected",
-    "face.unknown",
-    "face.watchlist",
-)
+# Event codes come from the shared catalog (TYPE_CODES), so the consoles and this validator
+# cannot drift apart. Advisory in the UI, not enforced here.
 
 # Above this, a rule will miss detections on an infrared night frame - measured at 0.09 to
 # 0.21 for a person in darkness on the reference camera. Not refused, because a daytime-only

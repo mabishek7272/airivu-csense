@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.deps import current_platform_context, platform_db_session
 from csense_shared.audit.outbox import record_audit_and_outbox
 from csense_shared.errors import ApiError, NotFoundError
+from csense_shared.pipeline.detection_catalog import TYPE_CODES
 from csense_shared.security.permissions import require_permission
 from csense_shared.security.tenant_context import PlatformContext
 
@@ -29,11 +30,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/admin/tenants/{tenant_id}/rules", tags=["admin-tenant-rules"])
 
 SEVERITIES = ("low", "medium", "high", "critical")
-TYPE_CODES = (
-    "zone.intrusion", "ppe.violation", "fire.smoke", "loitering",
-    "crowd.density", "vehicle.unauthorised", "fall.detected",
-    "face.unknown", "face.watchlist",
-)
 NIGHT_RISK_CONFIDENCE = 0.45
 
 

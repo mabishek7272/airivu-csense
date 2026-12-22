@@ -12,6 +12,7 @@ from app.api import (
     branding,
     cameras,
     dashboard,
+    detection_types,
     detections,
     devices,
     edge,
@@ -24,6 +25,7 @@ from app.api import (
     media,
     memberships,
     mfa,
+    model_demo,
     notification_policies,
     nvr,
     pipeline_assignments,
@@ -108,6 +110,7 @@ app.include_router(auth.router)
 app.include_router(public_branding.router)
 app.include_router(branding.router)
 app.include_router(incidents.router)
+app.include_router(detection_types.router)
 app.include_router(detections.router)
 app.include_router(ingest.router)
 app.include_router(sites.router)
@@ -131,5 +134,6 @@ app.include_router(api_clients.router)
 app.include_router(exports.router)
 app.include_router(faces.router)
 app.include_router(devices.router)
+app.include_router(model_demo.router)
 
 

@@ -64,7 +64,7 @@ def test_polygon_winding_order_does_not_matter():
 def test_compliant_classes_do_not_alert():
     """The kitchen-safety model emits compliant states alongside violations. Alerting on
     `maskon` would raise an incident for every correctly-dressed worker."""
-    rule = Rule(type_code="kitchen.ppe", alertable_classes=frozenset({"no_glove", "maskoff", "no_hairnet"}))
+    rule = Rule(type_code="ppe.violation", alertable_classes=frozenset({"no_glove", "maskoff", "no_hairnet"}))
     outcome = evaluate(rule, [obj(class_name="maskon"), obj(class_name="glove")], captured_at=NOON)
 
     assert not outcome.fired
@@ -72,7 +72,7 @@ def test_compliant_classes_do_not_alert():
 
 
 def test_violation_class_alerts():
-    rule = Rule(type_code="kitchen.ppe", alertable_classes=frozenset({"no_glove"}))
+    rule = Rule(type_code="ppe.violation", alertable_classes=frozenset({"no_glove"}))
     outcome = evaluate(rule, [obj(class_name="no_glove")], captured_at=NOON)
     assert outcome.fired
     assert outcome.best.class_name == "no_glove"

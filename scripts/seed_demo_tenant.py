@@ -221,7 +221,7 @@ async def main() -> int:
                 tenant_id=uuid.UUID(tenant_id),
                 site_id=site_id,
                 camera_id=camera_id,
-                event_type="person.restricted_zone",
+                event_type="zone.intrusion",
                 source_event_id=f"seed-{tenant_id[:8]}-{index}",
                 capture_time=captured_at,
                 confidence=outcome.best.confidence,

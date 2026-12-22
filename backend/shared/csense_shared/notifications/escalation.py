@@ -31,6 +31,7 @@ from csense_shared.notifications.dispatcher import (
     load_recipients,
 )
 from csense_shared.notifications.policies import ResolvedPolicy, resolve_policy
+from csense_shared.pipeline.detection_catalog import TYPE_LABELS as CATALOG_LABELS
 
 logger = logging.getLogger(__name__)
 
@@ -38,15 +39,12 @@ logger = logging.getLogger(__name__)
 # code itself rather than being dropped - an alert reading "zone.intrusion" is ugly but
 # actionable; no alert is not.
 TYPE_LABELS = {
-    "zone.intrusion": "Intrusion",
+    **CATALOG_LABELS,
+    # Legacy codes no pipeline produces today; wording kept for existing rules.
     "ppe.violation": "PPE violation",
-    "fire.smoke": "Smoke or fire",
     "loitering": "Loitering",
     "crowd.density": "Crowd density",
     "vehicle.unauthorised": "Unauthorised vehicle",
-    "fall.detected": "Fall detected",
-    "face.unknown": "Unknown person",
-    "face.watchlist": "Watchlist person",
 }
 
 SEVERITY_PREFIX = {

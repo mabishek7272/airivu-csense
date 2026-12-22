@@ -9,8 +9,10 @@ from app.api import (
     audit,
     auth,
     branding,
+    detection_types,
     health,
     licensing,
+    me,
     mfa,
     models,
     notifications,
@@ -93,11 +95,13 @@ app.include_router(audit.router)
 app.include_router(auth.router)
 app.include_router(organizations.router)
 app.include_router(branding.router)
+app.include_router(detection_types.router)
 app.include_router(models.router)
 app.include_router(pipelines.router)
 app.include_router(notifications.router)
 app.include_router(licensing.router)
 app.include_router(mfa.router)
+app.include_router(me.router)
 app.include_router(support.router)
 app.include_router(tenant_sites.router)
 app.include_router(tenant_zones.router)

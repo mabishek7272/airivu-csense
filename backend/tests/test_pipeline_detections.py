@@ -102,7 +102,7 @@ def make_detection(ctx, source_event_id: str, **overrides) -> DetectionDocument:
         "tenant_id": ctx["tenant_id"],
         "site_id": ctx["site_id"],
         "camera_id": ctx["camera_id"],
-        "event_type": "person.restricted_zone",
+        "event_type": "zone.intrusion",
         "source_event_id": source_event_id,
         "capture_time": CAPTURED_AT,
         "confidence": 0.87,
@@ -119,7 +119,7 @@ async def test_detection_is_persisted(ctx):
     stored = await find_detection(
         ctx["session"], tenant_id=ctx["tenant_id"], detection_id=result.detection_id
     )
-    assert stored["event_type"] == "person.restricted_zone"
+    assert stored["event_type"] == "zone.intrusion"
     assert stored["objects"][0]["class"] == "person"
 
 

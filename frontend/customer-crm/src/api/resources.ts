@@ -8,6 +8,7 @@ export interface DetectionFilters {
   since?: string;
   min_confidence?: number;
   with_evidence_only?: boolean;
+  rule_matched_only?: boolean;
   limit?: number;
   cursor?: string;
 }
@@ -26,6 +27,18 @@ function query(params: Record<string, unknown>): string {
 
 export function listDetections(filters: DetectionFilters = {}): Promise<Page<Detection>> {
   return apiFetch<Page<Detection>>(`/api/v1/tenant/detections${query({ ...filters })}`);
+}
+
+export interface DetectionType {
+  code: string;
+  label: string;
+  pipeline: string;
+}
+
+// The single backend-owned list of detection types; the Developer console rule form reads
+// the same list, so a filter here can never offer a type no rule can be written for.
+export function listDetectionTypes(): Promise<DetectionType[]> {
+  return apiFetch<DetectionType[]>("/api/v1/tenant/detection-types");
 }
 
 export function getDetection(id: string): Promise<Detection> {
