@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useAuth } from "@/auth/AuthContext";
-import type { Camera, Rule, Site, Zone } from "@/api/tenantInfra";
-import { createRule, deleteRule, listCameras, listRules, listSites, listZones, updateRule } from "@/api/tenantInfra";
+import type { Camera, DetectionType, Rule, Site, Zone } from "@/api/tenantInfra";
+import { createRule, deleteRule, listCameras, listDetectionTypes, listRules, listSites, listZones, updateRule } from "@/api/tenantInfra";
 import { ConfirmDialog, Dialog } from "@/components/Dialog";
 import { ErrorSummary, Field, FormActions, combine, maxLength, onSubmitHandler, required, useForm } from "@/components/Form";
 import { useNotifications } from "@/components/Notifications";
@@ -11,7 +11,6 @@ import { EmptyPanel, FailureState, LoadingRows } from "@/components/States";
 import { useOnlineStatus } from "@/hooks/useNetwork";
 import { useResource } from "@/hooks/useResource";
 
-const TYPE_CODES = ["zone.intrusion", "ppe.violation", "fire.smoke", "loitering", "crowd.density", "vehicle.unauthorised", "fall.detected", "face.unknown", "face.watchlist"];
 const SEVERITIES = ["low", "medium", "high", "critical"];
 // "fire" and "smoke" confirmed against real detection rows the fire-smoke-detection
 // pipeline has actually written (`select distinct objects->>'class' from detections`),
@@ -29,6 +28,8 @@ export default function TenantRulesPage({ params }: { params: { tenantId: string
   const sites = useResource(() => listSites(tenantId), [isAuthenticated, tenantId]);
   const cameras = useResource(() => listCameras(tenantId), [isAuthenticated, tenantId]);
   const zones = useResource(() => listZones(tenantId), [isAuthenticated, tenantId]);
+  const detectionTypes = useResource(() => listDetectionTypes(), [isAuthenticated]);
+  const typeLabels = Object.fromEntries((detectionTypes.data ?? []).map((t) => [t.code, t.label]));
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<Rule | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -100,7 +101,7 @@ export default function TenantRulesPage({ params }: { params: { tenantId: string
                     <div className="muted">{rule.camera_name ?? "Every camera"} · {rule.zone_name ?? "Whole frame"}</div>
                     {rule.warnings.length > 0 && <div className="muted">⚠ {rule.warnings[0]}</div>}
                   </td>
-                  <td className="mono">{rule.type_code}</td>
+                  <td>{typeLabels[rule.type_code] ?? <span className="mono">{rule.type_code}</span>}</td>
                   <td>{rule.min_confidence.toFixed(2)}</td>
                   <td>
                     <span className="pill">{rule.severity}</span>
@@ -129,6 +130,7 @@ export default function TenantRulesPage({ params }: { params: { tenantId: string
           sites={sites.data ?? []}
           cameras={cameras.data ?? []}
           zones={zones.data ?? []}
+          detectionTypes={detectionTypes.data ?? []}
           onClose={() => setCreating(false)}
           onCreated={(rule) => {
             rules.mutate((current) => [...(current ?? []), rule]);
@@ -155,6 +157,7 @@ function CreateRuleDialog({
   sites,
   cameras,
   zones,
+  detectionTypes,
   onClose,
   onCreated,
 }: {
@@ -162,6 +165,7 @@ function CreateRuleDialog({
   sites: Site[];
   cameras: Camera[];
   zones: Zone[];
+  detectionTypes: DetectionType[];
   onClose: () => void;
   onCreated: (rule: Rule) => void;
 }) {
@@ -239,7 +243,7 @@ function CreateRuleDialog({
             hint="Leave as 'whole frame' to watch everything the camera sees."
           />
         </div>
-        <Field {...form.field("type_code")} label="What to watch for" options={TYPE_CODES.map((t) => ({ value: t, label: t }))} />
+        <Field {...form.field("type_code")} label="What to watch for" options={(detectionTypes.some((t) => t.code === form.values.type_code) ? detectionTypes : [{ code: form.values.type_code, label: form.values.type_code, pipeline: "" }, ...detectionTypes]).map((t) => ({ value: t.code, label: t.pipeline ? `${t.label} (${t.pipeline})` : t.label }))} />
         <div className="field">
           <label>
             Object classes<span className="field-required" aria-hidden="true"> *</span>

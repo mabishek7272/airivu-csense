@@ -315,3 +315,14 @@ export function createAssignment(
 export function revokeAssignment(tenantId: string, assignmentId: string) {
   return apiFetch<Assignment>(`${base(tenantId)}/pipeline-assignments/${assignmentId}/revoke`, { method: "POST" });
 }
+
+export interface DetectionType {
+  code: string;
+  label: string;
+  pipeline: string;
+}
+
+// Backend-owned catalog shared with the customer CRM's Detections filter.
+export function listDetectionTypes() {
+  return apiFetch<DetectionType[]>("/api/v1/admin/detection-types");
+}

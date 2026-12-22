@@ -1,19 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiRequestError } from "../api/client";
-import { listDetections } from "../api/resources";
+import { listDetections, listDetectionTypes } from "../api/resources";
+import type { DetectionType } from "../api/resources";
 import type { Detection } from "../api/types";
 import { CountBadge } from "../components/Badges";
 import { EvidenceThumb } from "../components/EvidenceThumb";
 import { Layout, SiteTime, relativeTime } from "../components/Layout";
 import { EmptyPanel, ErrorPanel, LoadingList } from "../components/States";
-
-const EVENT_TYPES = [
-  "person.restricted_zone",
-  "fire.smoke",
-  "kitchen.ppe",
-  "vehicle.plate",
-];
 
 function formatAddress(address: Record<string, string> | null): string | null {
   if (!address) return null;
@@ -113,6 +107,11 @@ export function DetectionsPage() {
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [eventType, setEventType] = useState("");
+  const [eventTypes, setEventTypes] = useState<DetectionType[]>([]);
+  useEffect(() => {
+    // A failed fetch leaves the filter at "All event types" - it is not worth an error panel.
+    listDetectionTypes().then(setEventTypes).catch(() => setEventTypes([]));
+  }, []);
   const [withEvidenceOnly, setWithEvidenceOnly] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -169,9 +168,9 @@ export function DetectionsPage() {
           <span className="visually-hidden">Filter by event type</span>
           <select value={eventType} onChange={(event) => setEventType(event.target.value)}>
             <option value="">All event types</option>
-            {EVENT_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type}
+            {eventTypes.map((type) => (
+              <option key={type.code} value={type.code}>
+                {type.label}
               </option>
             ))}
           </select>
